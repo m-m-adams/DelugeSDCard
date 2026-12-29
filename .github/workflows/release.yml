@@ -1,0 +1,46 @@
+name: Release card zip
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Find the samples version
+        id: samples
+        run: echo "commit=$(git rev-parse HEAD:SAMPLES)" >> "$GITHUB_OUTPUT"
+
+      # Each uncached download of the samples counts against the LFS allowance
+      - uses: actions/cache@v6
+        with:
+          path: ${{ runner.temp }}/samples-lfs
+          key: samples-${{ steps.samples.outputs.commit }}
+          restore-keys: samples-
+
+      - name: Get the samples
+        env:
+          SAMPLES_DEPLOY_KEY: ${{ secrets.SAMPLES_DEPLOY_KEY }}
+        run: |
+          install -m 700 -d ~/.ssh
+          (umask 077 && printf '%s\n' "$SAMPLES_DEPLOY_KEY" > ~/.ssh/samples)
+          export GIT_SSH_COMMAND="ssh -i $HOME/.ssh/samples -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new"
+          git config --global url."git@github.com:".insteadOf https://github.com/
+          GIT_LFS_SKIP_SMUDGE=1 git submodule update --init SAMPLES
+          git -C SAMPLES config lfs.storage "$RUNNER_TEMP/samples-lfs"
+          git -C SAMPLES lfs pull
+          rm ~/.ssh/samples
+
+      - name: Build the zip
+        run: python3 tools/build_zip.py "build/DelugeSDCard-${GITHUB_REF_NAME}.zip"
+
+      - name: Put it on a release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" build/*.zip --verify-tag --generate-notes
