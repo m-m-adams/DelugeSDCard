@@ -1,0 +1,3 @@
+[submodule "SAMPLES"]
+	path = SAMPLES
+	url = ../DelugeSDCard-Samples
