@@ -28,4 +28,4 @@ python3 tools/check_card.py   # missing samples, uncredited work, names the card
 python3 tools/build_zip.py    # runs the check, then writes build/DelugeSDCard.zip
 ```
 
-Pushing a tag that starts with `v` builds the zip and puts it on a release. That needs a read-only deploy key for the samples repository, saved in this repository's Actions secrets as `SAMPLES_DEPLOY_KEY`.
+Pushing a tag that starts with `v` builds the zip and puts it on a draft release, which is public once someone publishes it. That needs a read-only deploy key for the samples repository, saved in this repository's Actions secrets as `SAMPLES_DEPLOY_KEY`.
