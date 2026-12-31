@@ -28,4 +28,14 @@ python3 tools/check_card.py   # missing samples, uncredited work, names the card
 python3 tools/build_zip.py    # runs the check, then writes build/DelugeSDCard.zip
 ```
 
-Pushing a tag that starts with `v` builds the zip and puts it on a draft release, which is public once someone publishes it. That needs a read-only deploy key for the samples repository, saved in this repository's Actions secrets as `SAMPLES_DEPLOY_KEY`.
+### Releasing
+
+Build the zip on your own computer, where the samples are already downloaded, and put it on a draft release:
+
+```sh
+git pull && git submodule update --init
+python3 tools/build_zip.py
+gh release create v0.2 build/DelugeSDCard.zip --draft --generate-notes
+```
+
+Publishing the draft creates the tag. The "Release card zip" workflow does the same on GitHub: push a tag, then run it by hand from the Actions page with that tag selected. It downloads all the samples (1.1 GB of the LFS allowance) for each new tag, and needs a read-only deploy key for the samples repository in the Actions secret `SAMPLES_DEPLOY_KEY`.

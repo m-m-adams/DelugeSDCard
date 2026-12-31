@@ -1,14 +1,14 @@
 name: Release card zip
 
-on:
-  push:
-    tags: ["v*"]
+# Manual only: each run on a new tag downloads all the samples, which counts against the LFS allowance
+on: workflow_dispatch
 
 permissions:
   contents: write
 
 jobs:
   release:
+    if: github.ref_type == 'tag'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
