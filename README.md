@@ -38,4 +38,4 @@ python3 tools/build_zip.py
 gh release create v0.2 build/DelugeSDCard.zip --draft --generate-notes
 ```
 
-Publishing the draft creates the tag. To have GitHub build the zip and make the draft instead, push a tag with "release" in its name, such as `v0.2-release`. That downloads all the samples (1.1 GB of the LFS allowance) for each new tag, and needs a read-only deploy key for the samples repository in the Actions secret `SAMPLES_DEPLOY_KEY`.
+Publishing the draft creates the tag. To have GitHub build the zip and make the draft instead, run "Release card zip" by hand from the Actions page and give it a version. It takes the samples from the last release and downloads only new or changed ones from Git LFS. It needs a read-only deploy key for the samples repository in the Actions secret `SAMPLES_DEPLOY_KEY`.

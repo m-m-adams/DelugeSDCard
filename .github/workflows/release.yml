@@ -1,9 +1,11 @@
 name: Release card zip
 
-# Only for tags that say "release": each one downloads all the samples, which counts against the LFS allowance
 on:
-  push:
-    tags: ["*release*"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version to release, such as v0.2
+        required: true
 
 permissions:
   contents: write
@@ -14,18 +16,25 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Find the samples version
-        id: samples
-        run: echo "commit=$(git rev-parse HEAD:SAMPLES)" >> "$GITHUB_OUTPUT"
+      # Samples downloaded from Git LFS count against its allowance, but release files don't.
+      # Git LFS stores files by their SHA-256, so put the last release's samples there first.
+      - name: Reuse the samples from the last release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          last=$(gh release list --limit 1 --json tagName --jq '.[].tagName')
+          if [ -z "$last" ]; then echo "No earlier release, so all samples will be downloaded"; exit 0; fi
+          cd "$RUNNER_TEMP"
+          gh release download "$last" --repo "$GITHUB_REPOSITORY" --pattern '*.zip' --output last.zip
+          unzip -q last.zip 'SAMPLES/*' -d last
+          find last -type f -exec sha256sum {} + | while read -r sum file; do
+            folder="samples-lfs/objects/${sum:0:2}/${sum:2:2}"
+            mkdir -p "$folder"
+            mv "$file" "$folder/$sum"
+          done
+          rm last.zip
 
-      # Each uncached download of the samples counts against the LFS allowance
-      - uses: actions/cache@v6
-        with:
-          path: ${{ runner.temp }}/samples-lfs
-          key: samples-${{ steps.samples.outputs.commit }}
-          restore-keys: samples-
-
-      - name: Get the samples
+      - name: Get the samples that are new or changed
         env:
           SAMPLES_DEPLOY_KEY: ${{ secrets.SAMPLES_DEPLOY_KEY }}
         run: |
@@ -35,13 +44,17 @@ jobs:
           git config --global url."git@github.com:".insteadOf https://github.com/
           GIT_LFS_SKIP_SMUDGE=1 git submodule update --init SAMPLES
           git -C SAMPLES config lfs.storage "$RUNNER_TEMP/samples-lfs"
+          git -C SAMPLES lfs fetch --dry-run  # lists what the next line downloads
           git -C SAMPLES lfs pull
           rm ~/.ssh/samples
 
       - name: Build the zip
-        run: python3 tools/build_zip.py "build/DelugeSDCard-${GITHUB_REF_NAME}.zip"
+        env:
+          VERSION: ${{ inputs.version }}
+        run: python3 tools/build_zip.py "build/DelugeSDCard-$VERSION.zip"
 
       - name: Put it on a draft release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" build/*.zip --verify-tag --generate-notes --draft
+          VERSION: ${{ inputs.version }}
+        run: gh release create "$VERSION" build/*.zip --target "$GITHUB_SHA" --generate-notes --draft
