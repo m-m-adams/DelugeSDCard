@@ -11,7 +11,7 @@ from pathlib import Path
 from check_card import CARD_FOLDERS, ROOT, check, files_under
 
 # Folders the Deluge expects that start out empty
-EMPTY_FOLDERS = ["SONGS", "SAMPLES/RECORD", "SAMPLES/RESAMPLE"]
+EMPTY_FOLDERS = ["SAMPLES/RECORD", "SAMPLES/RESAMPLE"]
 RELEASE_LIMIT = 2 * 1024**3  # GitHub refuses release files of 2 GiB or more
 
 

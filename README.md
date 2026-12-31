@@ -1,6 +1,6 @@
 # Deluge SD card
 
-The starter SD card for the Synthstrom Audible Deluge running the community firmware: presets, samples and MIDI device definitions, laid out as they are on the card.
+The starter SD card for the Synthstrom Audible Deluge running the community firmware: presets, samples, demo songs and MIDI device definitions, laid out as they are on the card.
 
 **Just want the card?** Download the zip from the [Releases page](../../releases) and unpack it onto an empty FAT32 SD card. GitHub's green "Code" button doesn't include the samples.
 
@@ -8,6 +8,7 @@ The starter SD card for the Synthstrom Audible Deluge running the community firm
 | --- | --- |
 | `KITS/00 Factory`, `SYNTHS/00 Factory` | The presets from the original factory card. The number keeps them first in the list, so a new song still starts with "000 Rich Saw Bass" |
 | `KITS/COMMUNITY`, `SYNTHS/COMMUNITY` | The community firmware 1.2 preset competition pack |
+| `SONGS/Demos` | Demo songs |
 | `SAMPLES` | All samples, in a private repository linked here as a submodule |
 | `MIDI_DEVICES/DEFINITION` | Names of the MIDI controls on other instruments |
 

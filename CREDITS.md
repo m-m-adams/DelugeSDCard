@@ -287,6 +287,14 @@ The VSCO Perc Kit uses public domain samples from the [VSCO 2 Community Edition]
 | Working Engine | Balistix | Synth |  |
 | Wub Sync Bass | discord gang | Synth |  |
 
+## Demo songs
+
+The songs in `SONGS/Demos`:
+
+| Song | Artist | Year | Licence |
+| --- | --- | --- | --- |
+| Fjmvlo | [GKRGY](https://gentlewashrecords.com/about/gkrgy) | 2026 | [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.en) |
+
 ## MIDI device definitions
 
 The files in `MIDI_DEVICES` come from the [Deluge community firmware](https://github.com/SynthstromAudible/DelugeFirmware) repository (GPL-3.0). Most were converted from the [MIDI CC & NRPN database](https://midi.guide) by Pencil Research and its contributors ([source](https://github.com/pencilresearch/midi), CC BY-SA 4.0).

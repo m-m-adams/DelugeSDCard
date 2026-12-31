@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check the card contents: every sample a preset uses exists, and everything is credited.
+"""Check the card contents: every sample a preset or song uses exists, and everything is credited.
 
     python3 tools/check_card.py [--samples DIR]
 
@@ -12,8 +12,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-CARD_FOLDERS = ["KITS", "SYNTHS", "SAMPLES", "MIDI_DEVICES"]
-FILE_NAME = re.compile(r'<fileName>([^<]+)</fileName>|fileName="([^"]+)"')
+CARD_FOLDERS = ["KITS", "SYNTHS", "SONGS", "SAMPLES", "MIDI_DEVICES"]
+FILE_NAME = re.compile(r'<file(?:Name|Path)>([^<]+)</|file(?:Name|Path)="([^"]+)"')
 ENTITIES = {"&amp;": "&", "&apos;": "'", "&quot;": '"', "&lt;": "<", "&gt;": ">"}
 LFS_POINTER = b"version https://git-lfs"
 
@@ -61,7 +61,7 @@ def check(samples_root):
             elif head[:4] != b"RIFF":
                 problems.append(f"not a WAV file: {rel}")
 
-    presets = [(r, p) for r, p in files if r.startswith(("KITS/", "SYNTHS/")) and p.suffix.lower() == ".xml"]
+    presets = [(r, p) for r, p in files if r.startswith(("KITS/", "SYNTHS/", "SONGS/")) and p.suffix.lower() == ".xml"]
     used = set()
     for rel, path in presets:
         for match in FILE_NAME.finditer(path.read_text(encoding="utf-8", errors="replace")):
@@ -74,11 +74,11 @@ def check(samples_root):
     names = {cell.strip() for line in credits.splitlines() if line.startswith("|") for cell in line.split("|")}
     needed = {rel.split("/")[2] for rel, _ in files if rel.startswith("SAMPLES/Artists/")}
     needed |= {path.stem for rel, path in presets if "/COMMUNITY/" in rel}
-    needed |= {path.stem for rel, path in presets if rel.startswith("KITS/00 Factory/")}
+    needed |= {path.stem for rel, path in presets if rel.startswith(("KITS/00 Factory/", "SONGS/"))}
     problems += [f"not in CREDITS.md: {name}" for name in sorted(needed - names)]
 
     wavs = sum(p.suffix.lower() == ".wav" for _, p in files)
-    print(f"{len(presets)} presets, {wavs} samples ({len(used)} used by presets), {len(files)} files")
+    print(f"{len(presets)} presets and songs, {wavs} samples ({len(used)} used), {len(files)} files")
     return problems
 
 
