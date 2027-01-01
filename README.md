@@ -1,42 +1,44 @@
 # Deluge SD card
 
-The starter SD card for the Synthstrom Audible Deluge running the community firmware: presets, samples, demo songs and MIDI device definitions, laid out in `card` as they are on the SD card.
+work in progress 
 
-**Just want the card?** Download the zip from the [Releases page](../../releases) and unpack it onto an empty FAT32 SD card. GitHub's green "Code" button doesn't include the samples.
+Download the zip from the [Releases page](../../releases) unzip it, and copy it onto an empty FAT32 SD card (or your existing one but you might get duplicate samples from the factory ones). 
+
+The samples are in a separate private repo linked as a git submodule. theyre big so keeping them here would use my free allowanxe in 10 clones, releases dont seem limited the same way.
+
 
 | Folder in `card` | What's in it |
 | --- | --- |
-| `KITS/Factory`, `SYNTHS/Factory` | The presets from the original factory card |
+| `KITS/Factory`, `SYNTHS/Factory` | The original factory presets |
 | `KITS/COMMUNITY`, `SYNTHS/COMMUNITY` | The community firmware 1.2 preset competition pack |
 | `SONGS/Demos` | Demo songs |
-| `SAMPLES` | All samples, in a private repository linked here as a submodule |
+| `SAMPLES` | All samples (only when downloaded via the release) |
 | `MIDI_DEVICES/DEFINITION` | Names of the MIDI controls on other instruments |
 
-Everyone whose work is on the card is listed in [CREDITS.md](card/CREDITS.md). Anything added needs a credit there too.
+Everyone whose work is on the card is listed in [CREDITS.md](card/CREDITS.md)
 
 ## Working on the card
 
-The samples are in Git LFS in a separate repository, so that public downloads don't use up its LFS allowance. Each commit here points to one exact commit of the samples, which keeps presets, songs and samples in step. With access to the samples repository:
+If youre adding a synth or a song using only the factory samples in the paths from this repo then just send the song.
+a PR is ideal but sending on discord or whatever else is fine too.
 
-```sh
-git clone --recurse-submodules https://github.com/m-m-adams/DelugeSDCard
-```
+If you have to add samples then its a bit more complicated. Github has a 10gb free download limit per month so
+I cant put them in this repo directly. 
 
-To change samples, commit and push inside `card/SAMPLES` first, then commit the presets and the updated `card/SAMPLES` link here together. Keep sample paths stable, because people's saved songs refer to them.
+To avoid that the samples are in Git LFS in a separate private repository so that public downloads don't use up my LFS allowance. Theyre kept in step via git so I can make sure names and paths all match.
+ 
+I can give access to that repo out if you want to do a big update, otherwise open a pr and attach any samples as a zip? Idk I guess we'll see what works
 
-```sh
-python3 tools/check_card.py   # missing samples, uncredited work, names the card can't hold
-python3 tools/build_zip.py    # runs the check, then writes build/DelugeSDCard.zip
-```
+Any samples added must be free to share! (public domain, cc-by-sa, cc by-nc-sa, whatever) 
 
-### Releasing
 
-Build the zip on your own computer, where the samples are already downloaded, and put it on a draft release:
+### notes for me so I dont forget next time I try to do this:
 
+From my mac repo with the samples already downloaded to it or like 9x a month from anywhere else:
 ```sh
 git pull && git submodule update --init
 python3 tools/build_zip.py
-gh release create v0.2 build/DelugeSDCard.zip --draft --generate-notes
+gh release create vX.Y.Z build/DelugeSDCard.zip --draft --generate-notes
 ```
 
-Publishing the draft creates the tag. To have GitHub build the zip and make the draft instead, run "Release card zip" by hand from the Actions page and give it a version. It takes the samples from the last release and downloads only new or changed ones from Git LFS. It needs a read-only deploy key for the samples repository in the Actions secret `SAMPLES_DEPLOY_KEY`.
+
