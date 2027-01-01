@@ -42,10 +42,10 @@ jobs:
           (umask 077 && printf '%s\n' "$SAMPLES_DEPLOY_KEY" > ~/.ssh/samples)
           export GIT_SSH_COMMAND="ssh -i $HOME/.ssh/samples -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new"
           git config --global url."git@github.com:".insteadOf https://github.com/
-          GIT_LFS_SKIP_SMUDGE=1 git submodule update --init SAMPLES
-          git -C SAMPLES config lfs.storage "$RUNNER_TEMP/samples-lfs"
-          git -C SAMPLES lfs fetch --dry-run  # lists what the next line downloads
-          git -C SAMPLES lfs pull
+          GIT_LFS_SKIP_SMUDGE=1 git submodule update --init card/SAMPLES
+          git -C card/SAMPLES config lfs.storage "$RUNNER_TEMP/samples-lfs"
+          git -C card/SAMPLES lfs fetch --dry-run  # lists what the next line downloads
+          git -C card/SAMPLES lfs pull
           rm ~/.ssh/samples
 
       - name: Build the zip

@@ -3,7 +3,7 @@
 
     python3 tools/check_card.py [--samples DIR]
 
---samples points at the folder that holds SAMPLES/ if it isn't this repository.
+--samples points at the folder that holds SAMPLES/ if it isn't the card folder.
 Exits with 1 if anything is wrong.
 """
 import argparse
@@ -12,6 +12,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+CARD = ROOT / "card"
 CARD_FOLDERS = ["KITS", "SYNTHS", "SONGS", "SAMPLES", "MIDI_DEVICES"]
 FILE_NAME = re.compile(r'<file(?:Name|Path)>([^<]+)</|file(?:Name|Path)="([^"]+)"')
 ENTITIES = {"&amp;": "&", "&apos;": "'", "&quot;": '"', "&lt;": "<", "&gt;": ">"}
@@ -34,7 +35,7 @@ def check(samples_root):
     problems = []
     files = []
     for name in CARD_FOLDERS:
-        root = samples_root if name == "SAMPLES" else ROOT
+        root = samples_root if name == "SAMPLES" else CARD
         found = files_under(root / name)
         if not found:
             problems.append(f"{name} is empty or missing")
@@ -70,11 +71,11 @@ def check(samples_root):
             if sample.lower() not in by_path:
                 problems.append(f"{rel} needs a missing sample: {sample}")
 
-    credits = (ROOT / "CREDITS.md").read_text(encoding="utf-8")
+    credits = (CARD / "CREDITS.md").read_text(encoding="utf-8")
     names = {cell.strip() for line in credits.splitlines() if line.startswith("|") for cell in line.split("|")}
     needed = {rel.split("/")[2] for rel, _ in files if rel.startswith("SAMPLES/Artists/")}
     needed |= {path.stem for rel, path in presets if "/COMMUNITY/" in rel}
-    needed |= {path.stem for rel, path in presets if rel.startswith(("KITS/00 Factory/", "SONGS/"))}
+    needed |= {path.stem for rel, path in presets if rel.startswith(("KITS/Factory/", "SONGS/"))}
     problems += [f"not in CREDITS.md: {name}" for name in sorted(needed - names)]
 
     wavs = sum(p.suffix.lower() == ".wav" for _, p in files)
@@ -84,7 +85,7 @@ def check(samples_root):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--samples", type=Path, default=ROOT, help="folder that holds SAMPLES/")
+    parser.add_argument("--samples", type=Path, default=CARD, help="folder that holds SAMPLES/")
     problems = check(parser.parse_args().samples.resolve())
     for problem in problems:
         print("PROBLEM:", problem)

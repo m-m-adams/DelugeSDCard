@@ -4,7 +4,7 @@ Everything on this card was made by someone. Keep this file with the card's cont
 
 ## Factory presets and samples
 
-The presets in `KITS/00 Factory` and `SYNTHS/00 Factory` and the samples in `SAMPLES/DRUMS` and `SAMPLES/Artists` come from the factory SD card of the Synthstrom Audible Deluge.
+The presets in `KITS/Factory` and `SYNTHS/Factory` and the samples in `SAMPLES/DRUMS` and `SAMPLES/Artists` come from the factory SD card of the Synthstrom Audible Deluge.
 
 These kits use samples from the artist folders in `SAMPLES/Artists`:
 

@@ -8,7 +8,7 @@ import sys
 import zipfile
 from pathlib import Path
 
-from check_card import CARD_FOLDERS, ROOT, check, files_under
+from check_card import CARD, CARD_FOLDERS, ROOT, check, files_under
 
 # Folders the Deluge expects that start out empty
 EMPTY_FOLDERS = ["SAMPLES/RECORD", "SAMPLES/RESAMPLE"]
@@ -17,7 +17,7 @@ RELEASE_LIMIT = 2 * 1024**3  # GitHub refuses release files of 2 GiB or more
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--samples", type=Path, default=ROOT, help="folder that holds SAMPLES/")
+    parser.add_argument("--samples", type=Path, default=CARD, help="folder that holds SAMPLES/")
     parser.add_argument("output", nargs="?", type=Path, default=ROOT / "build" / "DelugeSDCard.zip")
     args = parser.parse_args()
     samples = args.samples.resolve()
@@ -31,9 +31,9 @@ def main():
     with zipfile.ZipFile(args.output, "w", zipfile.ZIP_DEFLATED, compresslevel=1) as z:
         for name in EMPTY_FOLDERS:
             z.mkdir(name)
-        z.write(ROOT / "CREDITS.md", "CREDITS.md")
+        z.write(CARD / "CREDITS.md", "CREDITS.md")
         for name in CARD_FOLDERS:
-            root = samples if name == "SAMPLES" else ROOT
+            root = samples if name == "SAMPLES" else CARD
             for path in files_under(root / name):
                 z.write(path, path.relative_to(root).as_posix())
     size = args.output.stat().st_size
